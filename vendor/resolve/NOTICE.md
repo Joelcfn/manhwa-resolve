@@ -1,0 +1,1 @@
+A ponte Lua e os módulos TypeScript nesta pasta são do projeto [resolve-free-mcp](https://github.com/yusuf-budunoglu/resolve-free-mcp/tree/0907b47f2f514a3ca6a0518a5e3142e9b3921834), de yusuf-budunoglu, distribuídos sob a [licença MIT](LICENSE). O BAT usa apenas a ponte local, sem o servidor de ferramentas de IA.

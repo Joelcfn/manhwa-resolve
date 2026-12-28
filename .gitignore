@@ -10,3 +10,16 @@
 !/scripts/*.lua
 !/references/
 !/references/*.md
+!/INSTALAR.bat
+!/Manhwa Automatico.bat
+!/windows.txt
+!/scripts/*.mjs
+!/vendor/
+!/vendor/resolve/
+!/vendor/resolve/LICENSE
+!/vendor/resolve/NOTICE.md
+!/vendor/resolve/src/
+!/vendor/resolve/src/*.ts
+!/vendor/resolve/bridge/
+!/vendor/resolve/bridge/resolve_free_mcp.lua
+!/.gitattributes

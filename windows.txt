@@ -1,0 +1,4 @@
+-r requirements.txt
+imageio-ffmpeg==0.6.0
+nodejs-wheel-binaries==24.19.0
+PyMuPDF==1.26.7

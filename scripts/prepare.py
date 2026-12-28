@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import itertools
 import json
 import re
 from io import BytesIO
@@ -99,6 +100,7 @@ def prepare(args):
     total = 0
     width = None
     for i, img in enumerate(sources(args), 1):
+        print("Página", i, flush=True)
         a = ImageOps.exif_transpose(img).convert("RGB")
         if width and a.width != width:
             raise ValueError(
@@ -109,7 +111,7 @@ def prepare(args):
         if digest in seen:
             raise ValueError(f"Página repetida {i}. Verifica a fonte.")
         seen.add(digest)
-        a.save(orig / f"{i:03}_pagina.png", compress_level=2)
+        a.save(orig / f"{i:03}_pagina_{digest.hex()[:8]}_orig.png", compress_level=2)
         v = np.asarray(a.resize((64, a.height))).astype(float)
         active = np.where((v.std((1, 2)) > 6) | (v.mean((1, 2)) < 235))[0]
         if len(active):
@@ -147,11 +149,31 @@ def prepare(args):
     files = []
     index = {}
     pages = sorted(orig.glob("*.png"))
+    from functools import lru_cache
+
+    @lru_cache(maxsize=2)
+    def load(page):
+        with Image.open(page) as im:
+            return im.convert("RGB")
+
+    boundaries = [0]
+    for page in pages:
+        with Image.open(page) as im:
+            boundaries.append(boundaries[-1] + im.height)
+    if len(spans) < 4 and len(pages) > 3:
+        spans = list(itertools.pairwise(boundaries))
     for j, (y, z) in enumerate(spans, 1):
         if z - y < width * 0.14:
             continue
         p = cand / f"{j:03}_quadro.png"
-        crop(pages, y, z).save(p, compress_level=2)
+        out = Image.new("RGB", (width, z - y))
+        for page, start, end in zip(pages, boundaries, boundaries[1:]):
+            if start < z and end > y:
+                out.paste(
+                    load(page).crop((0, max(y - start, 0), width, min(end, z) - start)),
+                    (0, max(start - y, 0)),
+                )
+        out.save(p, compress_level=2)
         files.append(p)
         index[str(j)] = [y, z]
     (root / "indice.json").write_text(json.dumps(index), encoding="utf8")

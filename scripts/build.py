@@ -71,7 +71,13 @@ def interchange(paths, frames, title, out):
 
 def music(folders, out):
     opts = []
-    if not shutil.which("ffmpeg"):
+    try:
+        from imageio_ffmpeg import get_ffmpeg_exe
+
+        ffmpeg = get_ffmpeg_exe()
+    except (ImportError, RuntimeError):
+        ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
         return []
     found = set()
     for folder in folders:
@@ -87,7 +93,7 @@ def music(folders, out):
             try:
                 data = subprocess.check_output(
                     [
-                        "ffmpeg",
+                        ffmpeg,
                         "-nostdin",
                         "-v",
                         "error",
@@ -137,7 +143,7 @@ def music(folders, out):
         try:
             subprocess.run(
                 [
-                    "ffmpeg",
+                    ffmpeg,
                     "-nostdin",
                     "-v",
                     "error",
