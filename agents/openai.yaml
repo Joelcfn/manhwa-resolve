@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manhwa para DaVinci Resolve"
+  short_description: "Prepara PDF, recortes e timeline com PNGs editáveis"
+  default_prompt: "Usa $manhwa-resolve com o link do capítulo e cria uma timeline de imagens com música local opcional."
